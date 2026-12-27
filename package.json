@@ -1,0 +1,40 @@
+{
+  "name": "@datamatix-pro/mcp-forge",
+  "version": "0.1.0",
+  "description": "Zero-dependency OpenAPI 3.x to hardened Model Context Protocol (MCP) stdio server compiler with automatic READ_ONLY vs GATED_WRITE risk classification, rate limiting, retries, and dry-run verification.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "bin": {
+    "mcp-forge": "./src/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openapi",
+    "compiler",
+    "ai-agents",
+    "guardrails",
+    "enterprise-ai",
+    "datamatix-pro"
+  ],
+  "author": "Datamatix.pro Engineering <info@datamatix.pro>",
+  "license": "Apache-2.0",
+  "homepage": "https://datamatix.pro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/datamatixpro/mcp-forge.git"
+  }
+}

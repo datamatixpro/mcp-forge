@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Mini CRM API
+  version: 1.0.0
+  description: Lightweight CRM YAML fixture for parser verification
+servers:
+  - url: https://crm.example.com
+paths:
+  /v1/contacts:
+    get:
+      operationId: listContacts
+      summary: List CRM contacts
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Search query string
+          schema:
+            type: string
+    post:
+      operationId: createContact
+      summary: Create a CRM contact
+      requestBody:
+        required: true
+        description: Contact payload
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["email"]
+              properties:
+                email:
+                  type: string
+                name:
+                  type: string

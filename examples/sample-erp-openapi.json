@@ -1,0 +1,293 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Acme Enterprise ERP & Invoice API",
+    "version": "2.1.0",
+    "description": "Production Accounts Payable, Invoice Approval, Vendor Master, and General Ledger API."
+  },
+  "servers": [
+    {
+      "url": "https://erp.acme-corp.internal"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "InvoiceCreate": {
+        "type": "object",
+        "required": [
+          "vendorId",
+          "amountUsd",
+          "dueDate"
+        ],
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "description": "Vendor identifier"
+          },
+          "amountUsd": {
+            "type": "number",
+            "description": "Invoice total in USD"
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "ISO-8601 due date (YYYY-MM-DD)"
+          },
+          "poNumber": {
+            "type": "string",
+            "description": "Purchase order reference"
+          }
+        }
+      },
+      "ApprovalPayload": {
+        "type": "object",
+        "required": [
+          "approverEmail"
+        ],
+        "properties": {
+          "approverEmail": {
+            "type": "string",
+            "description": "Finance approver email"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional audit comment"
+          }
+        }
+      },
+      "BankDetailsPatch": {
+        "type": "object",
+        "required": [
+          "routingNumber",
+          "accountLast4"
+        ],
+        "properties": {
+          "routingNumber": {
+            "type": "string",
+            "description": "ACH/SWIFT routing code"
+          },
+          "accountLast4": {
+            "type": "string",
+            "description": "Last 4 digits of settlement account"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "InvoiceIdParam": {
+        "name": "invoiceId",
+        "in": "path",
+        "required": true,
+        "description": "Unique invoice identifier (e.g. INV-2026-0042)",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/invoices": {
+      "get": {
+        "operationId": "listInvoices",
+        "summary": "List invoices with optional status filter",
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter by status (pending, approved, paid)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum records to return",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invoice list"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createInvoice",
+        "summary": "Create a draft accounts payable invoice",
+        "tags": [
+          "invoices"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Draft invoice fields",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoiceId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InvoiceIdParam"
+        }
+      ],
+      "get": {
+        "operationId": "getInvoice",
+        "summary": "Fetch a single invoice by ID",
+        "tags": [
+          "invoices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Invoice record"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteInvoice",
+        "summary": "Permanently void and delete an invoice",
+        "tags": [
+          "invoices"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoiceId}/approve": {
+      "post": {
+        "operationId": "approveInvoice",
+        "summary": "Approve an invoice for payment disbursement",
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/InvoiceIdParam"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Approver metadata",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved"
+          }
+        }
+      }
+    },
+    "/v1/vendors": {
+      "get": {
+        "operationId": "listVendors",
+        "summary": "List active ERP vendors",
+        "tags": [
+          "vendors"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "ISO-2 country code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vendor list"
+          }
+        }
+      }
+    },
+    "/v1/vendors/{vendorId}/bank-details": {
+      "patch": {
+        "operationId": "updateVendorBankDetails",
+        "summary": "Update vendor settlement bank account details",
+        "tags": [
+          "vendors"
+        ],
+        "parameters": [
+          {
+            "name": "vendorId",
+            "in": "path",
+            "required": true,
+            "description": "Vendor identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Bank routing update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankDetailsPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          }
+        }
+      }
+    },
+    "/v1/ledger/summary": {
+      "get": {
+        "operationId": "getLedgerSummary",
+        "summary": "Read general ledger period summary",
+        "tags": [
+          "ledger"
+        ],
+        "parameters": [
+          {
+            "name": "fiscalQuarter",
+            "in": "query",
+            "required": true,
+            "description": "Fiscal quarter (e.g. 2026-Q4)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ledger summary"
+          }
+        }
+      }
+    }
+  }
+}
